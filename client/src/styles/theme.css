@@ -1,0 +1,186 @@
+/* ========================================
+   THEME VARIABLES - Light/Dark/High-Contrast
+   ======================================== */
+
+:root {
+  /* Light Mode (default) */
+  --color-bg-primary: #f8fafc;
+  --color-bg-secondary: #ffffff;
+  --color-bg-tertiary: #f1f5f9;
+
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-tertiary: #94a3b8;
+  --color-text-inverse: #ffffff;
+
+  --color-border: #e2e8f0;
+  --color-border-light: #f1f5f9;
+
+  --color-accent: #22c55e;
+  --color-accent-dark: #16a34a;
+  --color-accent-light: #86efac;
+  --color-accent-hover: #16a34a;
+  --color-accent-focus: #15803d;
+
+  /* Status colors */
+  --color-success: #22c55e;
+  --color-warning: #eab308;
+  --color-error: #ef4444;
+  --color-info: #3b82f6;
+
+  /* Glass/overlay */
+  --color-overlay: rgba(248, 250, 252, 0.92);
+  --color-overlay-dim: rgba(248, 250, 252, 0.65);
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.07), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 10px 10px -5px rgba(0, 0, 0, 0.03);
+
+  /* Transitions */
+  --transition-fast: 150ms ease-in-out;
+  --transition-normal: 300ms ease-in-out;
+  --transition-slow: 500ms ease-in-out;
+}
+
+html[data-theme="dark"] {
+  --color-bg-primary: #0d1117;
+  --color-bg-secondary: #161b22;
+  --color-bg-tertiary: #21262d;
+
+  --color-text-primary: #f0f6fc;
+  --color-text-secondary: #8b949e;
+  --color-text-tertiary: #6e7681;
+  --color-text-inverse: #0d1117;
+
+  --color-border: #30363d;
+  --color-border-light: #21262d;
+
+  --color-accent: #3fb950;
+  --color-accent-dark: #2ea043;
+  --color-accent-light: #56d364;
+  --color-accent-hover: #2ea043;
+  --color-accent-focus: #238636;
+
+  --color-overlay: rgba(13, 17, 23, 0.92);
+  --color-overlay-dim: rgba(13, 17, 23, 0.70);
+
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.6);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.7);
+}
+
+html[data-contrast="high"] {
+  --color-text-primary: #000000;
+  --color-bg-primary: #ffffff;
+  --color-accent: #0d7f0d;
+  --color-accent-dark: #004d00;
+  --color-warning: #ff8800;
+  --color-error: #cc0000;
+  --color-success: #008000;
+}
+
+html[data-font-size="sm"] { font-size: 14px; }
+html[data-font-size="md"] { font-size: 16px; }
+html[data-font-size="lg"] { font-size: 18px; }
+
+/* ========================================
+   GLOBAL STYLES
+   ======================================== */
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+}
+
+body {
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+/* ========================================
+   THEME UTILITY CLASSES
+   These use CSS variables — guaranteed to update with theme
+   ======================================== */
+
+/* Backgrounds */
+.th-bg       { background-color: var(--color-bg-primary); }
+.th-bg-card  { background-color: var(--color-bg-secondary); }
+.th-bg-input { background-color: var(--color-bg-tertiary); }
+
+/* Glass / overlay panels  */
+.th-glass {
+  background-color: var(--color-overlay);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Text */
+.th-text   { color: var(--color-text-primary); }
+.th-text-2 { color: var(--color-text-secondary); }
+.th-text-3 { color: var(--color-text-tertiary); }
+
+/* Borders */
+.th-border        { border-color: var(--color-border); }
+.th-border-subtle { border-color: var(--color-border-light); }
+
+/* Dividers */
+.th-divider { border-color: var(--color-border); }
+
+/* Input / select styling */
+.th-input {
+  background-color: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  border-color: var(--color-border);
+}
+.th-input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 20%, transparent);
+}
+.th-input::placeholder {
+  color: var(--color-text-tertiary);
+}
+
+/* page-bg kept for backward compat */
+.page-bg { background-color: var(--color-bg-primary); }
+.page-bg-secondary { background-color: var(--color-bg-secondary); }
+
+/* ========================================
+   SCROLLBAR
+   ======================================== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--color-bg-primary); }
+::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-text-tertiary); }
+
+/* ========================================
+   FOCUS
+   ======================================== */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ========================================
+   MOTION PREFERENCES
+   ======================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

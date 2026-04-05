@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RootNet Demo - Teleprompter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0e27;
+            color: #e0e0e0;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            padding: 40px;
+        }
+
+        .timer {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            font-size: 32px;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            color: #47bfff;
+            background: rgba(0,0,0,0.5);
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+
+        .section-header {
+            font-size: 18px;
+            color: #863bff;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .pronunciation {
+            font-size: 14px;
+            color: #47bfff;
+            font-style: italic;
+            font-weight: 500;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .script-text {
+            font-size: 42px;
+            line-height: 1.6;
+            color: #ffffff;
+            margin-bottom: 30px;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .section-info {
+            position: absolute;
+            bottom: 40px;
+            left: 40px;
+            font-size: 16px;
+            color: #808080;
+        }
+
+        .controls {
+            position: absolute;
+            bottom: 40px;
+            right: 40px;
+            display: flex;
+            gap: 15px;
+            font-size: 14px;
+        }
+
+        .control-item {
+            background: rgba(255,255,255,0.1);
+            padding: 8px 16px;
+            border-radius: 4px;
+            color: #a0a0a0;
+        }
+
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background: #863bff;
+            transition: width 0.2s ease;
+        }
+
+        .highlight {
+            background: rgba(132, 59, 255, 0.3);
+            padding: 10px;
+            border-left: 4px solid #863bff;
+            margin: 20px 0;
+        }
+
+        /* Scrolling effect */
+        .script-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+    <div class="timer" id="timer">0:00</div>
+    
+    <div class="container">
+        <div class="script-container">
+            <div id="prompter-content">
+                <div class="section-header" id="section-title">Intro - 0:00-0:25</div>
+                <div class="pronunciation" id="pronunciation">IN-troh</div>
+                <div class="script-text" id="script-text"></div>
+            </div>
+        </div>
+
+        <div class="section-info">
+            <div id="current-section">Section 1 of 6</div>
+            <div style="margin-top: 10px; color: #606060; font-size: 12px;">
+                Press <strong>SPACE</strong> to next | <strong>BACKSPACE</strong> to previous | <strong>T</strong> to reset timer
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="control-item">🔊 Mute audio to avoid feedback</div>
+        </div>
+    </div>
+
+    <div class="progress-bar" id="progress-bar"></div>
+
+    <script>
+        const SCRIPT_SECTIONS = [
+            {
+                title: "Intro - 0:00-0:25",
+                pronunciation: "IN-troh",
+                timestamp: "0:00",
+                text: `Hi, I'm Bruno from Spain, studying at Colegio Montessori in Grado Superior. My teammate and I built RootNet in 48 hours. It's an AI platform for ecosystem restoration. Let me show you.
+
+SHOWS: Landing page / Map page`
+            },
+            {
+                title: "Map UI - 0:25-0:45",
+                pronunciation: "MAP",
+                timestamp: "0:25",
+                text: `LEFT SIDE - Leaflet Map:
+• Colored circles = ecosystem reports
+  - Green circle = healthy (score 70+)
+  - Yellow circle = stressed (score 40-70)
+  - Red circle = critical (score <40)
+• Click any circle to see that report
+
+CENTER - Activity Feed (bottom):
+• Real-time log of community actions
+• "Someone planted 12 native trees"
+• "Someone removed invasive species"
+• Shows names, actions, timestamps
+
+RIGHT SIDE - Info Panel:
+• Health stats at top
+• Accessibility toggle (top right)
+• Dark mode / High contrast buttons`
+            },
+            {
+                title: "Submit Flow - 0:45-1:10",
+                pronunciation: "Sub-MIT",
+                timestamp: "0:45",
+                text: `CLICK: Submit button (bottom right)
+
+SCREEN 1 - 3D Globe picker:
+• Interactive 3D earth
+• Rotate with mouse (click+drag)
+• Zoom in/out
+• Click any location on globe
+
+SCREEN 2 - Photo Upload (optional):
+• Large upload zone
+• "Drag or click to upload"
+• Can skip photo (hit Submit anyway)
+• If upload: shows preview
+
+SUBMIT: Creates report, backend runs`
+            },
+            {
+                title: "Report Page - 1:10-1:45",
+                pronunciation: "Re-PORT",
+                timestamp: "1:10",
+                text: `HEADER:
+• Ecosystem name (location)
+• Health score (BIG number, colored)
+• Confidence %
+• Back link
+
+TAB ROW (horizontal):
+• Overview (default - SHOW THIS)
+• Species tab
+• Plan tab
+• Analysis tab
+• Actions tab
+• Pueblos tab
+
+OVERVIEW TAB - shows:
+
+1. ECOSYSTEM DASHBOARD (top):
+   - Health gauge (circular/radial)
+   - Green/yellow/red indicator
+   - Recovery projection (line chart below)
+
+2. QUICK WINS PANEL:
+   - "Priority Actions" header
+   - 3 colored action steps
+   - "This week" / "1 month" / "3 months"
+   - Step numbers and descriptions
+
+3. COMMUNITY NETWORK PANEL:
+   - Avatar stack (member pics)
+   - "X contributors" stat
+   - "Y actions logged" stat
+   - "Z kg CO₂ offset"
+   - Activity feed (4 recent actions)`
+            },
+            {
+                title: "Species Tab - 1:45-1:55",
+                pronunciation: "SPEE-sheez",
+                timestamp: "1:45",
+                text: `SPECIES TAB - shows:
+
+HEADER:
+• "Species Intelligence" title
+• Badges: "X native | Y invasive | Z total"
+
+SPECIES GRID (2-3 columns):
+Each card shows:
+• Scientific name (italic)
+• Common name (if available)
+• Status badge (green=native, red=invasive, blue=detected)
+• Small icons for classification
+
+At bottom: Legend explaining color codes
+(native / invasive / detected classification)`
+            },
+            {
+                title: "Plan Tab - 1:55-2:10",
+                pronunciation: "PLAN",
+                timestamp: "1:55",
+                text: `PLAN TAB - shows:
+
+1. RESTORATION ROADMAP:
+   - 3 expandable phases
+   - Phase 1: Immediate (red) "0-2 weeks"
+   - Phase 2: Short-term (orange) "1-3 months"
+   - Phase 3: Sustained (green) "3+ months"
+   - Click to expand, see step-by-step actions
+
+2. QUICK REFERENCE BOXES:
+   - "Threat - Remove First" (red box)
+     Shows species to remove
+   - "Opportunity - Plant" (green box)
+     Shows species to establish
+
+3. AT BOTTOM:
+   - Timeline estimate
+   - Traditional knowledge note
+   - Indigenous practices highlighted`
+            },
+            {
+                title: "Actions Tab - 2:10-2:25",
+                pronunciation: "AK-shunz",
+                timestamp: "2:10",
+                text: `ACTIONS TAB - shows:
+
+TOP SECTION - Log New Action:
+• "Log" button (toggle)
+• Dropdown: "Select action type"
+  - planted
+  - removed_invasive
+  - documented
+  - erosion_control
+  - other
+• Notes text area (optional)
+• "Save to Field Log" button
+
+MIDDLE - Recent Actions List:
+• Each action card shows:
+  - Action type (colored icon)
+  - Carbon impact (+5kg, etc)
+  - Date "Mar 5"
+  - User notes (if any)
+
+BOTTOM - Community Actions Count:
+• "X community actions logged"
+• Goal progress bar (50 actions target)
+• Leaderboard stats`
+            },
+            {
+                title: "Analysis Tab - 2:25-2:35",
+                pronunciation: "uh-NAL-uh-sis",
+                timestamp: "2:25",
+                text: `ANALYSIS TAB - shows:
+
+1. ECOSYSTEM DIMENSIONS PANEL:
+   LEFT: Radar chart (4 dimensions)
+   - Biodiversity
+   - Adaptation (Resilience)
+   - Collective Action
+   - Technology
+   
+   RIGHT: Recovery Projection
+   - Line chart over 2 years
+   - Blue dashed = without action
+   - Green solid = with restoration
+
+2. CARBON & ECOSYSTEM IMPACT:
+   - CO₂ Sequestered (kg/yr)
+   - Trees Established (~count)
+   - Invasive Events Cleared (count)
+   - 10-Year CO₂ Impact (tonnes)
+
+3. SYSTEMS THINKING:
+   Describes how restoration connects to
+   all 4 dimensions (biodiversity,
+   adaptation, collective action, tech)`
+            },
+            {
+                title: "Pueblos Tab - 2:35-2:50",
+                pronunciation: "PWEB-lohs",
+                timestamp: "2:35",
+                text: `PUEBLOS TAB - shows:
+
+EQUITY & COMMUNITIES SECTION:
+• Climate vulnerability context
+• Which communities affected most
+• Environmental justice issues
+• Specific to this location
+
+INDIGENOUS WISDOM SECTION:
+• Traditional practices
+• Local knowledge integrated
+• Indigenous land stewardship
+• How it complements restoration
+
+GENERATIONAL IMPACT:
+• Short-term (1-2 years)
+• Medium-term (5-10 years)
+• Long-term (25-50 years)
+• Legacy projections
+
+ACTION SUMMARY:
+Shows all restoration recommendations
+tied to equity and cultural context`
+            },
+            {
+                title: "Owen Chat - 2:50-3:05",
+                pronunciation: "OH-wen",
+                timestamp: "2:50",
+                text: `OWEN AI ASSISTANT (bottom right everywhere):
+
+CHAT INTERFACE:
+• Conversation bubble
+• Type questions about restoration
+• "Why is this invasive?"
+• "What should I plant?"
+• "How long will this take?"
+
+RESPONSES:
+• AI answers grounded in report data
+• Explains specific to this ecosystem
+• References plan details
+• Personalized recommendations
+
+SHOWS:
+• Type a question
+• Send (or press Enter)
+• See AI response appear`
+            },
+            {
+                title: "Closing - 3:05-3:15",
+                pronunciation: "KLOH-zing",
+                timestamp: "3:05",
+                text: `Proof-of-concept in 48 hours. Works.
+
+Next: Scale collaboration. Real carbon markets. Mobile for field workers.
+
+Foundation is solid. APIs work. AI works.
+
+That's RootNet. Join us on GitHub.
+
+SHOWS: Final screenshot or GitHub link`
+            }
+        ];
+
+        let currentSection = 0;
+        let startTime = Date.now();
+        let timerInterval = null;
+
+        function updateDisplay() {
+            const section = SCRIPT_SECTIONS[currentSection];
+            document.getElementById("section-title").textContent = section.title;
+            document.getElementById("pronunciation").textContent = section.pronunciation;
+            document.getElementById("script-text").textContent = section.text;
+            document.getElementById("current-section").textContent = 
+                `Section ${currentSection + 1} of ${SCRIPT_SECTIONS.length}`;
+            
+            // Update progress bar
+            const progress = ((currentSection + 1) / SCRIPT_SECTIONS.length) * 100;
+            document.getElementById("progress-bar").style.width = progress + "%";
+        }
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            startTime = Date.now();
+            
+            timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                const minutes = Math.floor(elapsed / 60);
+                const seconds = elapsed % 60;
+                document.getElementById("timer").textContent = 
+                    `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            }, 100);
+        }
+
+        function resetTimer() {
+            startTime = Date.now();
+            document.getElementById("timer").textContent = "0:00";
+        }
+
+        function nextSection() {
+            if (currentSection < SCRIPT_SECTIONS.length - 1) {
+                currentSection++;
+                updateDisplay();
+            }
+        }
+
+        function prevSection() {
+            if (currentSection > 0) {
+                currentSection--;
+                updateDisplay();
+            }
+        }
+
+        // Keyboard controls
+        document.addEventListener("keydown", (e) => {
+            if (e.code === "Space") {
+                e.preventDefault();
+                nextSection();
+            } else if (e.code === "Backspace") {
+                e.preventDefault();
+                prevSection();
+            } else if (e.key === "t" || e.key === "T") {
+                resetTimer();
+            }
+        });
+
+        // Start
+        updateDisplay();
+        startTimer();
+    </script>
+</body>
+</html>

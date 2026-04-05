@@ -1,0 +1,13 @@
+{
+  "name": "rootnet",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently --names \"server,client\" --prefix-colors \"green,cyan\" \"node server/src/index.js\" \"npm --prefix client run dev\"",
+    "migrate": "node server/src/db/migrate.js",
+    "seed": "node server/src/db/seed.js"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

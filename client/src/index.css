@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Ensure Leaflet maps fill their container */
+.leaflet-container {
+  height: 100%;
+  width: 100%;
+}
+
+/* ── Eco marker (custom DivIcon) ─────────────────────────── */
+.eco-marker-wrap {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eco-marker-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+.eco-marker-ring {
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border: 2px solid;
+  animation: eco-pulse 2s ease-in-out infinite;
+  z-index: 0;
+}
+
+@keyframes eco-pulse {
+  0%, 100% { transform: scale(1);   opacity: 0.55; }
+  50%       { transform: scale(1.5); opacity: 0.1;  }
+}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>client</title>
+    <script>
+      // Initialize theme BEFORE React loads to prevent flash
+      const theme = localStorage.getItem('theme') || 'light';
+      const fontSize = localStorage.getItem('fontSize') || 'md';
+      const contrast = localStorage.getItem('contrast') || 'normal';
+      
+      const html = document.documentElement;
+      if (theme === 'dark') {
+        html.setAttribute('data-theme', 'dark');
+      }
+      if (contrast === 'high') {
+        html.setAttribute('data-contrast', 'high');
+      }
+      html.setAttribute('data-font-size', fontSize);
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
